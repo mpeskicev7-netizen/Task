@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Оплата заказа{% endblock %}
+{% block content %}
+<h1>Оплата заказа</h1>
+<div class="buy-wrap">
+    <div class="buy-info">
+        <h2>Детали заказа</h2>
+        <div class="row"><span>Пакет</span><span>{{ order.uc_amount }} UC</span></div>
+        <div class="row"><span>Игровой ID</span><span>{{ current_user.game_id }}</span></div>
+        <div class="row"><span>Ник</span><span>{{ current_user.name_acc }}</span></div>
+        <div class="row"><span>Статус</span><span>{{ 'Оплачен' if order.paid else 'Ожидает оплаты' }}</span></div>
+        <div class="row"><span>Итого</span><span class="total">{{ order.price }} ₽</span></div>
+    </div>
+
+    <div class="buy-qr">
+        <h2>Сканируй QR</h2>
+        <p style="color: var(--muted);">Открой камеру телефона и отсканируй код для «оплаты»</p>
+        <img src="{{ url_for('static', filename=qr_file) }}" alt="QR">
+        <p style="color: var(--muted); font-size: .85rem;">
+            После сканирования покупка отметится как оплаченная
+        </p>
+    </div>
+</div>
+<script>
+    const token = "{{ order.token }}";
+    console.log("Токен для синхронизации:", token);
+
+    async function checkStatus() {
+        if (!token) return;
+        try {
+            const response = await fetch(`/status/${token}?t=${new Date().getTime()}`);
+            
+            if (!response.ok) {
+                console.warn("Ошибка сервера при проверке статуса:", response.status);
+                return;
+            }
+            
+            const data = await response.json();
+            console.log("Ответ от сервера:", data); // Смотрим в консоль!
+
+            if (data.paid === true) {
+                console.log("ОПЛАТА ПРОШЛА! Перезагружаем...");
+                location.reload();
+            }
+        } catch (error) {
+            console.error("Ошибка сети (возможно, туннель моргнул):", error);
+        }
+    }
+
+    setInterval(checkStatus, 2000);
+</script>
+{% endblock %}

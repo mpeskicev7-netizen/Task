@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Главная — UC Shop{% endblock %}
+{% block content %}
+<section class="hero">
+    <h1>Купить UC для PUBG Mobile</h1>
+    <p>Быстро, безопасно и по выгодному курсу. Оплата в пару кликов.</p>
+</section>
+
+<h2>Выбери пакет</h2>
+<div class="packs">
+    {% for pack in packs %}
+    <div class="pack-card">
+        <div class="uc">{{ pack.uc }} UC</div>
+        <div class="uc-label">пакет UC</div>
+        <div class="price">{{ pack.price }} ₽</div>
+        <a href="{{ url_for('buy', uc=pack.uc) }}" class="btn btn-block">Купить</a>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

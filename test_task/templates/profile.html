@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Личный кабинет{% endblock %}
+{% block content %}
+<h1>Личный кабинет</h1>
+
+<div class="profile-grid" style="margin-top: 20px;">
+    <!-- ЛЕВАЯ КОЛОНКА: Данные и смена пароля -->
+    <div class="buy-info">
+        <h2>Ваш профиль</h2>
+        <div class="row"><span>Ник</span><span>{{ current_user.name_acc }}</span></div>
+        <div class="row"><span>Email</span><span>{{ current_user.email }}</span></div>
+        <div class="row"><span>Игровой ID</span><span>{{ current_user.game_id }}</span></div>
+        
+        <hr style="border-color: #24303f; margin: 20px 0;">
+        
+        <h3>Сменить пароль</h3>
+        <form method="POST" action="{{ url_for('change_password') }}" class="profile-form" style="margin-top: 15px;">
+            <div class="form-group">
+                <input type="password" name="old_password" placeholder="Текущий пароль" required>
+            </div>
+            <div class="form-group">
+                <input type="password" name="new_password" placeholder="Новый пароль" required>
+            </div>
+            <button type="submit" class="btn" style="width: 100%;">Обновить пароль</button>
+        </form>
+    </div>
+
+    <!-- ПРАВАЯ КОЛОНКА: История покупок -->
+    <div>
+        <h2>История покупок</h2>
+        {% if orders %}
+            <div class="history-list">
+                {% for order in orders %}
+                <div class="history-item">
+                    <div class="history-item-left">
+                        <div class="history-uc">{{ order.uc_amount }} UC</div>
+                        <div class="history-id">Заказ #{{ order.id }}</div>
+                    </div>
+                    <div class="history-item-right">
+                        <div class="history-price">{{ order.price }} ₽</div>
+                        <div class="history-status {% if order.paid %}paid{% else %}pending{% endif %}">
+                            {{ 'Оплачен' if order.paid else 'Ожидает' }}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p style="color: var(--muted);">У вас пока нет покупок.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
